@@ -42,6 +42,32 @@ struct DiereninformatieprogrammaTests {
         #expect(group.animals.map(\.name) == ["Max"])
     }
 
+    @Test func decodesAnimalsForTheListAndDetail() throws {
+        let json = """
+        {"data":[{"id":1,"name":"Border Collie","photo_url":null,"animals":[
+            {"id":1,"name":"Bella","number":1,"photo_url":null,"description":"","mother_id":null,"end_date":"2020-01-01","photos":[]},
+            {"id":2,"name":"Max","number":2,"photo_url":"http://127.0.0.1:8000/photos/Max.png","description":"Dit is Max.","mother_id":1,"end_date":null,"photos":[{"id":9,"photo_url":"http://127.0.0.1:8000/photos/Max-2.png","animal_id":2,"group_id":1}]}
+        ]}]}
+        """.data(using: .utf8)!
+
+        let group = try JSONDecoder().decode(GroupsResponse.self, from: json).data[0]
+        let bella = try #require(group.animals.first { $0.name == "Bella" })
+        let max = try #require(group.animals.first { $0.name == "Max" })
+
+        #expect(max.number == 2)
+        #expect(max.description == "Dit is Max.")
+        #expect(max.galleryURLs.map(\.absoluteString) == [
+            "http://127.0.0.1:8000/photos/Max.png",
+            "http://127.0.0.1:8000/photos/Max-2.png",
+        ])
+        #expect(bella.isDeceased)
+        #expect(group.mother(of: max)?.name == "Bella")
+        #expect(group.mother(of: bella) == nil)
+        #expect(group.offspring(of: bella).map(\.name) == ["Max"])
+        #expect(group.offspring(of: max).isEmpty)
+        #expect(GroupPages.items(group.animals, on: 0).count == 2)
+    }
+
     @Test func pagesGroupsSixPerScreen() {
         let groups = (1...7).map { AnimalGroup(id: $0, name: "Groep \($0)", photoURL: nil) }
 

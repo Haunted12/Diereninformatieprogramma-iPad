@@ -39,20 +39,9 @@ struct RasPaginaView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 20) {
-            Button {
+            BackCircleButton {
                 dismiss()
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(RasPalette.arrowFill)
-                    BackChevron()
-                        .stroke(.black, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                        .frame(width: 28, height: 28)
-                }
-                .frame(width: 56, height: 56)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Terug")
 
             Text(group.name)
                 .font(.system(size: 40, weight: .semibold))
@@ -165,8 +154,8 @@ struct RasPaginaView: View {
                 .background(BeginschermPalette.photo)
 
             if !group.animals.isEmpty {
-                Button {
-                    // De dierenlijst is een later scherm.
+                NavigationLink {
+                    DierenlijstView(group: group)
                 } label: {
                     Text("Onze dieren")
                         .font(.system(size: 24, weight: .semibold))
@@ -380,6 +369,25 @@ private struct ScaleMarker: View {
     }
 }
 
+struct BackCircleButton: View {
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle()
+                    .fill(RasPalette.arrowFill)
+                BackChevron()
+                    .stroke(.black, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .frame(width: 28, height: 28)
+            }
+            .frame(width: 56, height: 56)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Terug")
+    }
+}
+
 private struct BackChevron: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -390,7 +398,7 @@ private struct BackChevron: Shape {
     }
 }
 
-private enum RasPalette {
+enum RasPalette {
     static let arrowFill = Color(red: 246 / 255, green: 246 / 255, blue: 246 / 255)
     static let buttonFill = Color(red: 240 / 255, green: 240 / 255, blue: 240 / 255)
     static let divider = Color(red: 204 / 255, green: 204 / 255, blue: 204 / 255)

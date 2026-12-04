@@ -244,7 +244,7 @@ struct PhotoPlaceholder: View {
     }
 }
 
-private struct PageArrowButton: View {
+struct PageArrowButton: View {
     var pointsForward: Bool
     var isEnabled: Bool
     var label: String

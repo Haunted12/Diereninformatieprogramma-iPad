@@ -9,9 +9,103 @@ struct GroupsResponse: Decodable {
     let data: [AnimalGroup]
 }
 
+struct AnimalPhoto: Decodable, Identifiable, Hashable {
+    let id: Int
+    let photoURL: URL?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case photoURL = "photo_url"
+    }
+
+    init(id: Int, photoURL: URL?) {
+        self.id = id
+        self.photoURL = photoURL
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        photoURL = Self.url(from: try container.decodeIfPresent(String.self, forKey: .photoURL))
+    }
+
+    static func url(from raw: String?) -> URL? {
+        guard let raw, !raw.isEmpty else { return nil }
+        return URL(string: raw)
+    }
+}
+
 struct GroupAnimal: Decodable, Identifiable, Hashable {
     let id: Int
     let name: String
+    let number: Int
+    let photoURL: URL?
+    let description: String
+    let motherID: Int?
+    let endDate: String?
+    let photos: [AnimalPhoto]
+
+    var isDeceased: Bool {
+        guard let endDate else { return false }
+        return !endDate.isEmpty
+    }
+
+    /// Hoofdfoto, daarna extra foto's zonder dezelfde url twee keer.
+    var galleryURLs: [URL] {
+        var urls: [URL] = []
+        if let photoURL {
+            urls.append(photoURL)
+        }
+        for photo in photos {
+            guard let url = photo.photoURL, !urls.contains(url) else { continue }
+            urls.append(url)
+        }
+        return urls
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case name
+        case number
+        case photoURL = "photo_url"
+        case description
+        case motherID = "mother_id"
+        case endDate = "end_date"
+        case photos
+    }
+
+    init(
+        id: Int,
+        name: String,
+        number: Int = 0,
+        photoURL: URL? = nil,
+        description: String = "",
+        motherID: Int? = nil,
+        endDate: String? = nil,
+        photos: [AnimalPhoto] = []
+    ) {
+        self.id = id
+        self.name = name
+        self.number = number
+        self.photoURL = photoURL
+        self.description = description
+        self.motherID = motherID
+        self.endDate = endDate
+        self.photos = photos
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        number = try container.decodeIfPresent(Int.self, forKey: .number) ?? 0
+        photoURL = AnimalPhoto.url(from: try container.decodeIfPresent(String.self, forKey: .photoURL))
+        description = try container.decodeIfPresent(String.self, forKey: .description) ?? ""
+        motherID = try container.decodeIfPresent(Int.self, forKey: .motherID)
+        let rawEndDate = try container.decodeIfPresent(String.self, forKey: .endDate)
+        endDate = (rawEndDate?.isEmpty == false) ? rawEndDate : nil
+        photos = try container.decodeIfPresent([AnimalPhoto].self, forKey: .photos) ?? []
+    }
 }
 
 struct AnimalGroup: Decodable, Identifiable, Hashable {
@@ -106,6 +200,15 @@ struct AnimalGroup: Decodable, Identifiable, Hashable {
         petting = try container.decodeIfPresent(Bool.self, forKey: .petting) ?? false
         animals = try container.decodeIfPresent([GroupAnimal].self, forKey: .animals) ?? []
     }
+
+    func mother(of animal: GroupAnimal) -> GroupAnimal? {
+        guard let motherID = animal.motherID else { return nil }
+        return animals.first { $0.id == motherID }
+    }
+
+    func offspring(of animal: GroupAnimal) -> [GroupAnimal] {
+        animals.filter { $0.motherID == animal.id }
+    }
 }
 
 enum GroupPages {
@@ -117,9 +220,13 @@ enum GroupPages {
     }
 
     static func groups(_ groups: [AnimalGroup], on page: Int) -> [AnimalGroup] {
+        items(groups, on: page)
+    }
+
+    static func items<Item>(_ items: [Item], on page: Int) -> [Item] {
         let start = page * pageSize
-        guard start < groups.count else { return [] }
-        let end = min(start + pageSize, groups.count)
-        return Array(groups[start..<end])
+        guard start < items.count else { return [] }
+        let end = min(start + pageSize, items.count)
+        return Array(items[start..<end])
     }
 }
