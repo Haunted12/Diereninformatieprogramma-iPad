@@ -23,6 +23,25 @@ struct DiereninformatieprogrammaTests {
         #expect(groups[1].photoURL == nil)
     }
 
+    @Test func decodesTheFieldsShownOnTheRasPage() throws {
+        let json = """
+        {"data":[{"id":1,"name":"Border Collie","photo_url":null,"intro":"Slimme herdershond","food":"Brokken en vlees","origin":"Schotland en Engeland","litter_size":6,"child_friendly":80,"endangered":0,"adult_from":2,"life_expectancy":13,"feeding":false,"entrance":false,"petting":true,"animals":[{"id":1,"name":"Max"}]}]}
+        """.data(using: .utf8)!
+
+        let group = try JSONDecoder().decode(GroupsResponse.self, from: json).data[0]
+
+        #expect(group.intro == "Slimme herdershond")
+        #expect(group.food == "Brokken en vlees")
+        #expect(group.origin == "Schotland en Engeland")
+        #expect(group.litterSize == 6)
+        #expect(group.childFriendly == 80)
+        #expect(group.endangered == 0)
+        #expect(group.adultFrom == 2)
+        #expect(group.lifeExpectancy == 13)
+        #expect(group.petting)
+        #expect(group.animals.map(\.name) == ["Max"])
+    }
+
     @Test func pagesGroupsSixPerScreen() {
         let groups = (1...7).map { AnimalGroup(id: $0, name: "Groep \($0)", photoURL: nil) }
 

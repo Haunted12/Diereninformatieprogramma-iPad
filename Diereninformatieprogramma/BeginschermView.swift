@@ -79,7 +79,12 @@ struct BeginschermView: View {
                 spacing: metrics.rowSpacing
             ) {
                 ForEach(visibleGroups) { group in
-                    GroupTile(group: group, size: metrics.tileSize)
+                    NavigationLink {
+                        RasPaginaView(group: group)
+                    } label: {
+                        GroupTile(group: group, size: metrics.tileSize)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, metrics.gridInset)
@@ -167,7 +172,7 @@ private struct BeginschermMetrics {
     }
 }
 
-private enum BeginschermPalette {
+enum BeginschermPalette {
     static let photo = Color(red: 217 / 255, green: 217 / 255, blue: 217 / 255)
     static let cardBorder = Color(red: 230 / 255, green: 230 / 255, blue: 230 / 255)
     static let arrowFill = Color(red: 246 / 255, green: 246 / 255, blue: 246 / 255)
@@ -180,10 +185,7 @@ private struct GroupTile: View {
     let size: CGSize
 
     var body: some View {
-        Button {
-            // The group detail screen is a later step. The whole card is the hit target.
-        } label: {
-            VStack(alignment: .leading, spacing: size.height * (20 / 312)) {
+        VStack(alignment: .leading, spacing: size.height * (20 / 312)) {
                 photo
                     .frame(height: size.height * (210 / 312))
                     .frame(maxWidth: .infinity)
@@ -204,8 +206,6 @@ private struct GroupTile: View {
                     .strokeBorder(BeginschermPalette.cardBorder, lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.05), radius: 7.5, y: 5)
-        }
-        .buttonStyle(.plain)
         .accessibilityLabel(group.name)
     }
 
@@ -230,7 +230,7 @@ private struct GroupTile: View {
     }
 }
 
-private struct PhotoPlaceholder: View {
+struct PhotoPlaceholder: View {
     let text: String
 
     var body: some View {
