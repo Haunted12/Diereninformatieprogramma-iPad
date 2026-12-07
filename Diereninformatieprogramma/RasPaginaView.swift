@@ -63,11 +63,10 @@ struct RasPaginaView: View {
             scoreCard(
                 title: "Kindvriendelijkheid",
                 value: group.childFriendly,
-                caption: scoreLabel(group.childFriendly),
                 highIsFriendly: true
             )
             valueCard(icon: "LitterIcon", title: "Jongen per keer", value: "\(group.litterSize)")
-            scoreCard(title: "Status bedreigd", value: group.endangered, caption: scoreLabel(group.endangered))
+            scoreCard(title: "Status bedreigd", value: group.endangered)
             valueCard(icon: "OriginIcon", title: "Herkomst", value: group.origin)
         }
         .frame(maxWidth: .infinity)
@@ -118,7 +117,7 @@ struct RasPaginaView: View {
         }
     }
 
-    private func scoreCard(title: String, value: Int, caption: String, highIsFriendly: Bool = false) -> some View {
+    private func scoreCard(title: String, value: Int, highIsFriendly: Bool = false) -> some View {
         TraitCard {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title)
@@ -127,22 +126,15 @@ struct RasPaginaView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 ScoreScale(fraction: fraction(value, of: 100), highIsFriendly: highIsFriendly)
-                Text(caption)
-                    .font(.title3)
-                    .foregroundStyle(.black)
+                HStack {
+                    Text("Nee")
+                    Spacer(minLength: 8)
+                    Text("Ja")
+                }
+                .font(.title3)
+                .foregroundStyle(.black)
             }
         }
-    }
-
-    /// 0–33 is Nee, 34–65 is Opzich wel, 66–100 is Ja.
-    private func scoreLabel(_ value: Int) -> String {
-        if value <= 33 {
-            return "Nee"
-        }
-        if value < 66 {
-            return "Opzich wel"
-        }
-        return "Ja"
     }
 
     private var photoColumn: some View {
@@ -316,9 +308,13 @@ private struct LifeScale: View {
         GeometryReader { geo in
             let width = geo.size.width
             ZStack(alignment: .leading) {
-                RasPalette.scaleBlue
-                    .frame(height: 10)
-                    .frame(maxHeight: .infinity, alignment: .center)
+                LinearGradient(
+                    colors: [RasPalette.scaleBlueLight, RasPalette.scaleBlue],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .frame(height: 10)
+                .frame(maxHeight: .infinity, alignment: .center)
                 marker(fraction: adultFraction, width: width, stemUp: true)
                 marker(fraction: lifeFraction, width: width, stemUp: false)
             }
@@ -344,17 +340,13 @@ private struct ScaleSegments: View {
     var highIsFriendly = false
 
     var body: some View {
-        HStack(spacing: 0) {
-            if highIsFriendly {
-                RasPalette.scaleRed
-                RasPalette.scaleYellow
-                RasPalette.scaleGreen
-            } else {
-                RasPalette.scaleGreen
-                RasPalette.scaleYellow
-                RasPalette.scaleRed
-            }
-        }
+        LinearGradient(
+            colors: highIsFriendly
+                ? [RasPalette.scaleRed, RasPalette.scaleYellow, RasPalette.scaleGreen]
+                : [RasPalette.scaleGreen, RasPalette.scaleYellow, RasPalette.scaleRed],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
     }
 }
 
@@ -405,6 +397,7 @@ enum RasPalette {
     static let scaleGreen = Color(red: 148 / 255, green: 184 / 255, blue: 156 / 255)
     static let scaleYellow = Color(red: 235 / 255, green: 201 / 255, blue: 122 / 255)
     static let scaleRed = Color(red: 204 / 255, green: 135 / 255, blue: 128 / 255)
+    static let scaleBlueLight = Color(red: 186 / 255, green: 214 / 255, blue: 244 / 255)
     static let scaleBlue = Color(red: 79 / 255, green: 143 / 255, blue: 224 / 255)
 }
 
