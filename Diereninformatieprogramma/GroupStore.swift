@@ -7,7 +7,7 @@ import Foundation
 
 @Observable
 final class GroupStore {
-    static let groupsURL = URL(string: "http://172.16.49.57:8000/api/groups")!
+    static let groupsURL = URL(string: "http://172.16.49.170:8000/api/groups")!
 
     private(set) var groups: [AnimalGroup] = []
     private(set) var isLoading = false

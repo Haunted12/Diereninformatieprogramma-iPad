@@ -171,6 +171,7 @@ private struct AnimalTile: View {
                 .frame(maxWidth: .infinity)
                 .clipped()
                 .background(BeginschermPalette.photo)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
             Text(animal.name)
                 .font(.title.weight(.semibold))
                 .foregroundStyle(.black)

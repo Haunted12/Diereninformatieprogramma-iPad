@@ -191,6 +191,7 @@ private struct GroupTile: View {
                     .frame(maxWidth: .infinity)
                     .clipped()
                     .background(BeginschermPalette.photo)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
                 Text(group.name)
                     .font(.title.weight(.semibold))
                     .foregroundStyle(.black)
@@ -218,6 +219,7 @@ private struct GroupTile: View {
                     image
                         .resizable()
                         .scaledToFill()
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
                 case .failure:
                     PhotoPlaceholder(text: "geen foto")
                 default:
